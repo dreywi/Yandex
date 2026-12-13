@@ -1,5 +1,6 @@
-import pygame
 import random
+
+import pygame
 
 # Размеры окна и сетки
 SCREEN_WIDTH = 640
@@ -58,17 +59,17 @@ class Snake(GameObject):
         super().__init__(position=(START_X, START_Y), body_color=GREEN)
         self.length = 1
         self.positions = [(START_X, START_Y)]
-        self.direction = (CELL_SIZE, 0)   # движение вправо
+        self.direction = (CELL_SIZE, 0)
         self.next_direction = None
         self.erased_tail = None
 
     def update_direction(self):
-        """Применяет следующее направление, если оно не противоположно текущему."""
+        """Применяет следующее направление движения змейки."""
         if self.next_direction is None:
             return
         dx, dy = self.next_direction
         cur_dx, cur_dy = self.direction
-        # Разворот на 180° запрещён: сумма векторов = (0, 0)
+        # Разворот на 180 градусов запрещён.
         if dx + cur_dx == 0 and dy + cur_dy == 0:
             self.next_direction = None
             return
@@ -86,23 +87,16 @@ class Snake(GameObject):
         new_x = (head_x + dx) % SCREEN_WIDTH
         new_y = (head_y + dy) % SCREEN_HEIGHT
         new_head = (new_x, new_y)
-
-        # Вставляем новую голову в начало списка
         self.positions.insert(0, new_head)
-
-        # Если длина не выросла — удаляем хвост
         self.erased_tail = None
         if len(self.positions) > self.length:
             self.erased_tail = self.positions.pop()
 
     def draw(self, surface):
         """Отрисовывает змейку и затирает след удалённого хвоста."""
-        # Затираем след удалённого хвоста
         if self.erased_tail is not None:
             rect = pygame.Rect(self.erased_tail, (CELL_SIZE, CELL_SIZE))
             pygame.draw.rect(surface, BLACK, rect)
-
-        # Рисуем все сегменты змейки
         for pos in self.positions:
             rect = pygame.Rect(pos, (CELL_SIZE, CELL_SIZE))
             pygame.draw.rect(surface, self.body_color, rect)
@@ -148,12 +142,10 @@ def main():
         snake.update_direction()
         snake.move()
 
-        # Съела яблоко?
         if snake.get_head_position() == apple.position:
             snake.length += 1
             apple.randomize_position()
 
-        # Столкновение с собой (голова совпала с сегментом тела)
         head = snake.get_head_position()
         if head in snake.positions[1:]:
             snake.reset()
